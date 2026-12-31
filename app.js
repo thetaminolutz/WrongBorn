@@ -64,7 +64,7 @@ function picker(id, items, surprise) {
   haptic = slideHaptic(list);
   return now;
 }
-const topic = picker('topic', TOPICS, 'Surprise me'), region = picker('region', REGIONS, 'Anywhere');
+const topic = picker('topic', TOPICS, 'Shuffle'), region = picker('region', REGIONS, 'Anywhere');
 addEventListener('resize', closeAll);
 document.addEventListener('visibilitychange', () => document.hidden && closeAll());
 document.addEventListener('keydown', (e) => e.key === 'Escape' && closeAll());
