@@ -36,7 +36,7 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   function scene(canvas, post, nextFrame) {
-    const PEEK = .7, WAKE = 1.2, SNAP = 2.45, OUT = 3.55, SHUT = .42, END = OUT + SHUT + .08; // seconds
+    const PEEK = .7, WAKE = 1.2, SWING = 1.85, SNAP = 3.1, OUT = 4.15, SHUT = .42, END = OUT + SHUT + .08; // seconds
     const W = 330, H = 177, R = 78.5, HALF = W / 2 - 1, LOW = 20, PAD = 24; // the eye's size on a 430 px wide screen; closed, the lids meet LOW under the middle
     const LETTERS = [[0, 129], [146, 225], [237, 346], [360, 446], [465, 555], [575, 655], [668, 777], [791, 870], [886, 972]]; // where each letter stands in wordmark.webp
     const sheet = (a, b) => (typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(a, b) : Object.assign(document.createElement('canvas'), { width: a, height: b }));
@@ -58,14 +58,15 @@
     function drawEye(t, v) { // on its own sheet, so that it can fade and blur as one
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, part.width, part.height); g.scale(part.width / (W + PAD * 2), part.height / (H + PAD * 2)); g.translate(W / 2 + PAD, H / 2 + PAD); g.imageSmoothingQuality = 'high';
       g.save(); g.beginPath(); upper(v); lower(v); g.closePath(); g.clip();
-      const still = soft((t - WAKE - .85) / .2); // from here on it is the picture of the logo
+      const still = soft((t - WAKE - SWING + .05) / .2); // from here on it is the picture of the logo
       if (still < 1) { const G = g.createLinearGradient(0, -H / 2, 0, H / 2); G.addColorStop(0, '#e6ebf5'); G.addColorStop(.55, '#dde4f1'); G.addColorStop(1, '#aeb8cb'); g.fillStyle = G; g.fillRect(-W / 2, -H, W, H * 2); }
       if (still > 0) { g.globalAlpha = still; g.drawImage(eye, -W / 2, -H / 2, W, H); g.globalAlpha = 1; }
-      // it looks to the left, to the right, and then at you
-      const look = -58 + 114 * soft((t - WAKE - .42) / .1) - 56 * soft((t - WAKE - .78) / .1), wide = R * mix(.8, 1, spring(t - WAKE - .1, 8, 6));
-      g.save(); g.translate(look, 0);
+      // it swings like a pendulum: let go on the left, over to the right, a little back, and to rest looking at you; at the
+      // sides it is a bit higher, leans over and gets narrower, because the eyeball is round
+      const s = clamp((t - WAKE - .28) / (SWING - .28)), side = -Math.cos(2.5 * Math.PI * s) * (1 - s * s) ** 1.15, wide = R * mix(.8, 1, spring(t - WAKE - .1, 8, 6));
+      g.save(); g.translate(62 * side, -8 * side * side); g.rotate(-.24 * side); g.scale(1 - .09 * side * side, 1);
       if (still < 1) { const G = g.createRadialGradient(0, 4, wide * .9, 0, 4, wide * 1.25); G.addColorStop(0, `rgba(30, 45, 80, ${.34 * (1 - still)})`); G.addColorStop(1, 'rgba(30, 45, 80, 0)'); g.fillStyle = G; g.beginPath(); g.arc(0, 4, wide * 1.25, 0, 7); g.fill(); }
-      g.save(); g.rotate(-3.6 * (1 - soft((t - PEEK) / (WAKE + .85 - PEEK)))); g.drawImage(iris, -wide * 1.011, -wide * 1.011, wide * 2.022, wide * 2.022); g.restore();
+      g.save(); g.rotate(-3.6 * (1 - soft((t - PEEK) / (WAKE + SWING - PEEK)))); g.drawImage(iris, -wide * 1.011, -wide * 1.011, wide * 2.022, wide * 2.022); g.restore();
       // the needle races, stops in the wrong direction, trembles, and snaps north
       const u = t - SNAP, stop = clamp((t - PEEK) / (SNAP - .3 - PEEK)), WRONG = 2.45;
       const a = u < 0 ? WRONG - Math.PI * 9 * (1 - stop) ** 2.1 + (stop === 1 ? .035 * Math.sin(t * 95) : 0) : WRONG * Math.exp(-7.5 * u) * Math.cos(12 * u);
@@ -88,7 +89,7 @@
       const seen = t < WAKE ? clamp(v / .1) : t < OUT ? clamp(v / .12) : soft((v - .1) / .55);
       if (v > .004 && seen > .004) {
         drawEye(t, v);
-        const z = 1 + .012 * soft((t - WAKE) / 2) + .07 * hit * Math.sin(Math.min(1, (t - SNAP) * 9) * Math.PI), b = clamp(1 - (t - WAKE - .15) / .75), x = -(W / 2 + PAD) * z, y = -(H / 2 + PAD) * z; // waking up, it sees and is seen blurred
+        const z = 1 + .012 * soft((t - WAKE) / 2) + .07 * hit * Math.sin(Math.min(1, (t - SNAP) * 9) * Math.PI), b = clamp(1 - (t - WAKE - .12) / .6), x = -(W / 2 + PAD) * z, y = -(H / 2 + PAD) * z; // waking up, it sees and is seen blurred
         if (b < 1) { q.globalAlpha = seen * (1 - b * b); q.drawImage(part, x, y, -2 * x, -2 * y); }
         if (b > 0) { small.clearRect(0, 0, 46, 32); small.imageSmoothingQuality = 'high'; small.drawImage(part, 0, 0, 46, 32); q.globalAlpha = seen * Math.min(1, b * 1.6); q.drawImage(tiny, x, y, -2 * x, -2 * y); }
         q.globalAlpha = 1;
