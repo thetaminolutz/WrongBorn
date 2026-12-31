@@ -1,6 +1,6 @@
 # WrongBorn videos: "Where will you be born this time?"
 
-One prompt from the app = one finished TikTok video (9:16, 95 to 115 seconds, English), sent in this chat together with its caption.
+One prompt from the app = one finished TikTok video (9:16, **65 to 75 seconds, never shorter or longer**, English), sent in this chat together with its caption.
 **Only the story file is new each time.** Voice, captions, cuts, globe, music and film come out of the tools by themselves. Aim: about ten minutes from the prompt to the video. Don't ask anything before it is done.
 
 ## Steps
@@ -8,9 +8,9 @@ One prompt from the app = one finished TikTok video (9:16, 95 to 115 seconds, En
 1. **Set up** (once per machine; does nothing if all is there): `bash film/setup.sh`. Start it in the background straight away and write the story meanwhile.
 2. **Choose** something real: see "The idea". Read `film/done.md` first. One or two web searches to check it: does it exist, is it called that, what is really done, and does the search term lead people to it?
 3. **Write** `film/stories/<name>.js`. Copy the way `film/stories/toraja.js` is built; read that file once, it uses nearly everything there is.
-4. `node film/make.js <name> script` counts words and seconds. Then start `node film/make.js <name> voice` in the background (about two minutes).
+4. `node film/make.js <name> script` counts words and seconds; change the script until it says 67 to 73 seconds (three words are one second). Then start `node film/make.js <name> voice` in the background (about a minute and a half).
 5. **Look** meanwhile: `node film/make.js <name> sheet` draws every shot into one picture (two seconds). Open it. Fix what is wrong: hands or props that float, faces covered by something or cut off, text that runs over, two shots in a row that look the same, anything important below y 1500 (TikTok's buttons and text are there) or under the caption (y 1130 to 1230). `look 12 13` shows single shots big, at their start, middle and end.
-6. Voice done: lines with CHECK show words that were heard wrong. For the place in part 1 a similar spelling is fine (`achham > akam`), a missing one is not. Record these again with `voice 4 7` (their numbers); `hard to understand in the mix` names parts where a sound covers the voice: make that sound quieter or take it away. If a word stays wrong, choose another one, or spell a name the way it sounds with `say: { Toraja: 'Toe-rah-jah' }`.
+6. Voice done: its last line gives the real length. If it says TOO SHORT or TOO LONG, change the script; only the changed parts are spoken again. Without 65 to 75 seconds there is no film. Lines with CHECK show words that were heard wrong. For the place in part 1 a similar spelling is fine (`achham > akam`), a missing one is not. Record these again with `voice 4 7` (their numbers); `hard to understand in the mix` names parts where a sound covers the voice: make that sound quieter or take it away. If a word stays wrong, choose another one, or spell a name the way it sounds with `say: { Toraja: 'Toe-rah-jah' }`.
 7. `node film/make.js <name> film` makes the film (about a minute). Look at a few pictures from the finished file.
 8. **Send** the mp4, then the caption in a code block, and one line with the source. Remind them of TikTok's "AI-generated" switch, because the voice is AI. Then add the story to `film/done.md` and push that and the story file to the main branch, so that no other chat makes it again.
 
@@ -24,19 +24,19 @@ Bizarre social situations, cultural differences and phenomena from around the wo
 
 Only what is documented by serious sources. No invented customs, no whole country blamed for what one region or some families do ("some families", "in this part of ..."), nothing that still happens told as if it were everywhere. No sexual content, no gore, nobody's real name. Children may be sad or scared, never shown being hurt.
 
-## The script (260 to 330 words, 50 to 60 shots)
+## The script (185 to 205 words, 33 to 38 shots)
 
 "You", present tense, short plain sentences, spoken by a calm and serious man. The voice says "Where will you be born this time? <Country>, <place>." by itself.
 
 | Part | Share | What happens |
 |---|---|---|
 | Start | first two shots | Who you are and the thing that is odd, in one sentence: "You're seven, and your grandpa is sick." No introduction. |
-| Everyday | 25 % | Small, loving, concrete details. Three or four of them are slightly wrong. Nobody explains anything. |
+| Everyday | 25 % | Small, loving, concrete details. Two or three of them are slightly wrong. Nobody explains anything. |
 | Years pass | 10 % | The child grows, the odd thing doesn't change. |
 | The question | 20 % | You break a rule or ask. Then the strongest feeling: a scream, a silence. |
 | The answer | 15 % | One quiet sentence, said by somebody who loves you. Leave a `pause` after it. |
 | What it is | 15 % | How it works here and why, in plain facts, then one last tender or chilling moment. |
-| Real | 10 % | "And the creepiest part is that this really exists." (green eyes in the dark), two or three facts. |
+| Real | 10 % | "And the creepiest part is that this really exists." (green eyes in the dark), one or two facts. |
 | End | last two shots | "See for yourself, just search '...'" It loops back to the globe by itself. |
 
 Write numbers as words. Don't explain feelings, show them. No question to the viewer, no "follow for more". Every story needs its own details, so none of the sentences of an older story except the fixed ones above.
@@ -53,7 +53,7 @@ module.exports = { at: [lat, lon], country: 'Nepal', place: 'Achham',   // where
 - A new shot every 1.5 to 3 seconds: 3 to 9 words each. A sentence can run over several shots.
 - `cam`: in, out, left, right, up, down, fast, still. `focus: [x, y]`, `shake: true`, `punch: .4` (jumps closer at that second), `flash: 1`.
 - `fx`: `'hit'` or `['knock', seconds after the cut, loudness]` or a list of these. There are bell, creak, crickets, heart, hit, knock, paper, rain, shutter, sting, thud, type, whoosh, wind. At most one in three shots, and only sounds of something one sees; `sting` once or twice in a video.
-- `pause`: seconds of silence after these words. Only for the two or three biggest moments (.4 to .8).
+- `pause`: seconds of silence after these words. Only for the three or four biggest moments (.25 to .6).
 
 ### How much drama
 

@@ -103,4 +103,4 @@ x = (v[:, None] + fx + music) * 1.62; peak = maximum_filter1d(np.abs(x).max(1), 
 bad = []  # can every word still be understood with all this around it?
 for p in parts[2:]: c = at[p['id']]; y = x[int(max(0, c[0][0] - .1) * SR):int((c[-1][1] + .1) * SR)].mean(1); _, sc = words(y, p['say']); (sc < .72) and bad.append(f"{p['id']}: {sc:.2f}")
 print('every part is clear in the mix' if not bad else 'hard to understand in the mix: ' + ', '.join(bad))
-print(f"{plan['dur']:.1f} seconds, {len(shots)} shots, done after {time.time() - T0:.0f}s" + ('   TOO SHORT: TikTok pays only for more than a minute' if plan['dur'] < 63 else ''))
+print(f"{plan['dur']:.1f} seconds, {len(shots)} shots, done after {time.time() - T0:.0f}s" + (f"   TOO {'SHORT' if plan['dur'] < 65 else 'LONG'}: it has to be 65 to 75 seconds, {'add' if plan['dur'] < 65 else 'take out'} about {abs(plan['dur'] - 70) * 3.1:.0f} words" if not 65 <= plan['dur'] <= 75 else ''))

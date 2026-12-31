@@ -1,4 +1,4 @@
-import { TOPICS, REGIONS, videoPrompt } from './lib/prompt.js?v=2';
+import { TOPICS, REGIONS, videoPrompt } from './lib/prompt.js?v=3';
 import { liquidMenu } from './lib/menu.js?v=1';
 import { lavaLamp } from './lib/lava.js?v=1';
 import { toast } from './lib/toast.js?v=1';
