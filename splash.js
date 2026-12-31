@@ -1,8 +1,8 @@
 // Opening animation: a blue glow swerves through the dark, gathers into an iris, and the white of an eye stretches out of it,
 // right in front of you. It swings over and draws back.
 // Its needle stops in the wrong direction and trembles, blood creeps into the white, black rays close in. Then it snaps north:
-// everything bursts into the colours of the rainbow, the letters are thrown on and turn the right way up. A lid with
-// long lashes falls, dark against the light, the light is sucked in and the home screen bounces out of complete darkness.
+// everything bursts into the colours of the rainbow, the letters are thrown on and turn the right way up. A soft
+// shadow falls over the eye as it shuts, spreads, swallows all the light, and the home screen bounces out of the darkness.
 // Once per app start; a tap skips it.
 (() => {
   // iPhones run page scripts at 60 frames a second at most. A canvas drawn by a worker with its own timer is not held
@@ -43,7 +43,7 @@
     const W = 330, H = 177, R = 78.5, HALF = W / 2 - 1, LOW = 20, PAD = 24; // the eye's size on a 430 px wide screen; closed, the lids meet LOW under the middle
     const LETTERS = [[0, 129], [146, 225], [237, 346], [360, 446], [465, 555], [575, 655], [668, 777], [791, 870], [886, 972]]; // where each letter stands in wordmark.webp
     const sheet = (a, b) => (typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(a, b) : Object.assign(document.createElement('canvas'), { width: a, height: b }));
-    const screen = canvas.getContext('2d'), tiny = sheet(46, 32), small = tiny.getContext('2d'), mist = sheet(16, 11), faint = mist.getContext('2d'), AIR = .3; // the light around the eye is drawn at this size and blown up: soft and cheap
+    const screen = canvas.getContext('2d'), tiny = sheet(46, 32), small = tiny.getContext('2d'), mist = sheet(16, 11), faint = mist.getContext('2d'), shade = sheet(84, 48), shadow = shade.getContext('2d'), AIR = .3; // the light around the eye is drawn at this size and blown up: soft and cheap
     let k, dpr, midX, midY, w, h, eye, iris, needle, word, part, g, sky, air, t0 = 0;
     const clamp = (x) => Math.max(0, Math.min(1, x)), soft = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, x) => a + (b - a) * x;
     const spring = (t, f = 9, d = 6.5) => (t <= 0 ? 0 : 1 - Math.exp(-d * t) * Math.cos(f * t)); // swings a little past its end
@@ -71,10 +71,10 @@
     });
     // The light behind the eye with black rays in it: they close in with the fear and are blown away by the snap.
     function light(t, v, zoom, x, y) {
-      const q = air, u = t - SNAP, hit = u > 0 ? 1 - Math.exp(-5 * u) : 0, bad = fear(t), gone = soft((t - OUT - SHUT - .1) / .26), last = soft((t - OUT + .1) / .35), size = (1 - .9 * gone) * zoom;
+      const q = air, u = t - SNAP, hit = u > 0 ? 1 - Math.exp(-5 * u) : 0, bad = fear(t), gone = soft((t - OUT - SHUT - .04) / .34), last = soft((t - OUT + .1) / .35);
       q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, sky.width, sky.height);
-      q.setTransform(AIR * k, 0, 0, AIR * k, (midX + x * k) * AIR, (midY + y * k) * AIR); q.scale(size, size); q.globalCompositeOperation = 'lighter';
-      const on = (1 - gone) * (clamp(v) * (u > 0 ? .15 : mix(.27, .5, bad)) + (u > 0 ? .75 * Math.exp(-3.6 * u) : 0) + .2 * last) + .3 * Math.sin(Math.PI * gone), far = (105 + 70 * hit) * (1 - .8 * bad), wide = 235 + 190 * hit;
+      q.setTransform(AIR * k, 0, 0, AIR * k, (midX + x * k) * AIR, (midY + y * k) * AIR); q.scale(zoom, zoom); q.globalCompositeOperation = 'lighter';
+      const on = (1 - gone) * (clamp(v) * (u > 0 ? .15 : mix(.27, .5, bad)) + (u > 0 ? .75 * Math.exp(-3.6 * u) : 0) + .24 * last), far = (105 + 70 * hit) * (1 - .8 * bad), wide = 235 + 190 * hit;
       if (on > .004) {
         for (const [i, c] of [[0, '255, 40, 70'], [1, '255, 150, 40'], [2, '60, 220, 120'], [3, '40, 150, 255'], [4, '130, 80, 255'], [5, '255, 50, 170']]) { const a = i * Math.PI / 3 + t * .55; glow(q, c, Math.cos(a) * far * 1.25, Math.sin(a) * far, wide, wide * 1.15, on * (i ? 1 - .97 * bad : 1 + .7 * bad)); }
         const show = soft((t - WAKE - .15) / .5) * (1 - soft((u - .35) / .5)), near = mix(168 + 20 * Math.sin(t * 2.6), 100, bad) + 1100 * hit;
@@ -88,6 +88,13 @@
         }
       }
       q.globalCompositeOperation = 'lighter';
+      if (last > 0 && t > OUT) { // the shadow of the closing eye: its own shape with soft edges, then it spreads over everything
+        const fall = soft((t - OUT) / SHUT), far = 1 + .12 * fall + 2.6 * gone ** 1.6;
+        q.save(); q.globalCompositeOperation = 'destination-out'; q.scale(far, far); q.lineJoin = 'round'; q.fillStyle = q.strokeStyle = '#000';
+        q.beginPath(); upper(q, 1); back(q, low, 1); q.closePath(); q.globalAlpha = fall; q.fill();
+        q.globalAlpha = .09 * fall; for (let i = 1; i <= 18; i++) { q.lineWidth = i * (4.6 + 5 * gone); q.stroke(); }
+        q.restore();
+      }
       // two waves run out of it
       for (const late of [0, .1]) {
         const n = (u - late) / .7; if (n <= 0 || n >= 1) continue;
@@ -120,29 +127,13 @@
       const a = u < 0 ? WRONG - Math.PI * 9 * (1 - stop) ** 2.1 + (.03 + .09 * bad) * Math.sin(t * 95) * soft((stop - .97) / .03) : WRONG * Math.exp(-7.5 * u) * Math.cos(12 * u);
       g.rotate(a); g.globalAlpha = soft((t - WAKE - .12) / .3); g.shadowColor = 'rgba(20, 40, 90, .45)'; g.shadowBlur = 9 * k * dpr; g.shadowOffsetY = 3 * k * dpr; g.drawImage(needle, -wide * .23, -wide * .735, wide * .46, wide * 1.471); g.shadowColor = 'transparent'; g.globalAlpha = 1;
       g.restore();
-      if (t > OUT) { // the shadow of the falling lid; the eye goes dark before the lids meet: no line is left
-        g.strokeStyle = '#04060c'; for (const b of [54, 34, 18]) { g.globalAlpha = .24 * clamp(1.05 - v); g.lineWidth = b; g.beginPath(); upper(g, v); g.stroke(); }
-        g.globalAlpha = 1 - soft((v - .05) / .42); g.fillStyle = '#000'; g.fillRect(-W, -H, W * 2, H * 2);
+      if (t > OUT) { // the falling lid throws a soft shadow ahead of it; all is dark before the lids meet: no line is left
+        const deep = soft((t - OUT) / (SHUT * .55)), c = shadow; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 84, 48); c.setTransform(84 / W, 0, 0, 48 / (H + 20), 42, 24); // drawn small: blown up it has no steps
+        c.strokeStyle = '#020308'; c.globalAlpha = .085 * deep; for (let i = 1; i <= 24; i++) { c.lineWidth = i * 7 * (.4 + .6 * deep); c.beginPath(); upper(c, v); c.stroke(); }
+        g.drawImage(shade, -W / 2, -H / 2 - 10, W, H + 20);
+        g.globalAlpha = 1 - soft((v - .04) / .36); g.fillStyle = '#000'; g.fillRect(-W, -H, W * 2, H * 2);
       }
       g.restore(); g.globalAlpha = 1;
-    }
-
-    // The falling lid, black against the light. Its lashes sprout, come towards you on the way down and point down in the end.
-    function lashes(q, t, v) {
-      const grow = soft((t - OUT + .2) / .24); if (grow <= 0) return;
-      const late = t - OUT - SHUT, turn = mix(-1, 1, soft(1 - lids(t - .025))) - (late > 0 ? .3 * Math.exp(-9 * late) * Math.sin(24 * late) : 0);
-      const dark = 1 - soft((late - .1) / .2), G = q.createLinearGradient(0, -H / 2, 0, LOW); G.addColorStop(0, `rgb(${46 * dark}, ${20 * dark}, ${44 * dark})`); G.addColorStop(.45, `rgb(${22 * dark}, ${9 * dark}, ${24 * dark})`); G.addColorStop(1, '#000');
-      q.lineCap = q.lineJoin = 'round'; q.strokeStyle = '#000';
-      q.beginPath(); upper(q, 1); back(q, top, v); q.closePath(); q.fillStyle = G; q.fill();
-      const fold = soft((.72 - v) / .5); // the fold in the lid
-      if (fold > .01) { q.globalAlpha = .8 * fold; q.lineWidth = 3; q.beginPath(); for (let i = 5; i <= 35; i++) { const x = at(i); q[i > 5 ? 'lineTo' : 'moveTo'](x, mix(top(1, x), top(v, x), .3)); } q.stroke(); q.globalAlpha = 1; }
-      q.lineCap = 'butt'; q.lineWidth = 8 * grow; q.beginPath(); upper(q, v); q.stroke();
-      q.fillStyle = '#000'; q.beginPath();
-      for (let i = 0; i < 17; i++) { // thick at the root, bent outwards, every second one shorter
-        const f = i / 8 - 1, x = f * HALF * .96, y = top(v, x), long = (62 + 14 * Math.abs(f) + 8 * dice(i, 12) - 15 * (i % 2)) * grow, dx = (f * .95 + (dice(i, 13) - .5) * .14) * long, dy = turn * long * (1 - .42 * f * f), b = (4.6 - i % 2) * grow * (dx < 0 ? -1 : 1);
-        q.moveTo(x - b, y); q.bezierCurveTo(x - b * .8 + dx * .06, y + dy * .5, x - b * .3 + dx * .42, y + dy * .92, x + dx, y + dy); q.bezierCurveTo(x + b * .5 + dx * .4, y + dy * .74, x + b * .9 + dx * .08, y + dy * .36, x + b, y); q.closePath();
-      }
-      q.fill();
     }
 
     function frame(now) {
@@ -150,7 +141,7 @@
       const q = screen, t = (now - t0) / 1000, v = lids(t), m = t < WAKE ? 0 : form(t), u = t - SNAP, bad = fear(t), blow = u > 0 ? Math.exp(-7 * u) : 0, out = soft((t - OUT) / SHUT);
       // the camera: close up, slowly back, a little nearer again with the fear, thrown back by the snap, pulled in at the end
       const zoom = 1 + .7 * (1 - soft((t - WAKE - .15) / 1.6)) + .07 * bad + (u > 0 ? .24 * Math.min(1, u / .035) * Math.exp(-6.5 * u) * Math.cos(9 * u) : 0) + .08 * out;
-      const late = t - OUT - SHUT, shake = 2.6 * bad ** 2 + 11 * blow + (late > 0 ? 5 * Math.exp(-11 * late) : 0), jx = shake * Math.sin(t * 83), jy = shake * Math.sin(t * 71 + 1.3);
+      const late = t - OUT - SHUT, shake = 2.6 * bad ** 2 + 11 * blow + (late > 0 ? 4 * Math.exp(-11 * late) : 0), jx = shake * Math.sin(t * 83), jy = shake * Math.sin(t * 71 + 1.3);
       q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, canvas.width, canvas.height); q.imageSmoothingQuality = 'high';
       light(t, m, zoom, jx, jy);
       // The glow: it swerves through the dark with a tail, its heart beats, and it settles where the iris will be.
@@ -176,7 +167,6 @@
         q.globalAlpha = 1;
       }
       if (dream > .01 && t > WAKE - .05) { q.globalCompositeOperation = 'lighter'; glow(q, '150, 205, 255', 62 * side * zoom, -8 * side * side * zoom, 118 * zoom, 118 * zoom, .85 * dream * dream * seen); q.globalCompositeOperation = 'source-over'; } // the iris still glows
-      if (t > OUT - .2) { q.save(); q.scale(zoom, zoom); lashes(q, t, v); q.restore(); }
       // the letters are thrown on from the front, the wrong way up, and turn right; the two compasses spin
       LETTERS.forEach(([a, b], i) => {
         const n = u - .1 - i * .055, off = soft((t - OUT + .16 - i * .012) / .24), size = clamp(n / .1) * (1 - off); if (n <= 0 || size <= .01) return;
