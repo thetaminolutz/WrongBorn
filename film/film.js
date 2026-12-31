@@ -1,5 +1,5 @@
 // The film: turns a story and its word times into pictures.
-const I = require('./ink.js'), P = require('./people.js'), L = require('./places.js'), A = require('./props.js'), G = require('./globe.js');
+const I = require('./ink.js'), P = require('./people.js'), L = require('./places.js'), A = require('./props.js'), G = require('./globe.js'), D = require('./drama.js');
 const { clamp, lerp, text } = I; const FPS = 30, POSE = 15; // drawn on twos: 15 poses a second
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, back = (x) => { x = clamp(x); return 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2); };
 // what a scene gets: s.t seconds since the cut, s.d length, s.p 0..1
@@ -20,26 +20,26 @@ function scene(g, t, d, o) {
   return s;
 }
 const CAM = { in: (p) => [1 + .07 * p, 0, 0], out: (p) => [1.08 - .07 * p, 0, 0], left: (p) => [1.07, 30 - 60 * p, 0], right: (p) => [1.07, -30 + 60 * p, 0], up: (p) => [1.07, 0, -34 + 68 * p], down: (p) => [1.07, 0, 34 - 68 * p], fast: (p) => [1 + .2 * ease(p), 0, 0], still: () => [1, 0, 0] };
-function shot(g, S, t) {
-  const o = S.o || {}, tt = Math.floor(t * POSE + 1e-6) / POSE, p = clamp(tt / S.d); let [z, x, y] = (CAM[o.cam || (S.i % 3 === 1 ? 'out' : 'in')] || CAM.in)(p);
+function shot(g, S, t) { // S.beats and S.act: see drama.js
+  const o = S.o || {}, tt = Math.floor(t * POSE + 1e-6) / POSE, p = clamp(tt / S.d); let [z, x, y] = (CAM[o.cam || (S.i % 3 === 1 ? 'out' : 'in')] || CAM.in)(p); const K = (D.ACTS[S.act] || D.ACTS.calm).k, [bz, bx, by] = D.camera(S.beats, S.a + t, S.act); z = 1 + (z - 1) * K + bz + .012; x = x * K + bx; y = y * K + by;
   if (o.shake && tt >= (o.shakeAt || 0) && tt < (o.shakeAt || 0) + (o.shake === true ? .4 : o.shake)) { x += (Math.floor(tt * POSE) % 2 ? 1 : -1) * 16; y += (Math.floor(tt * POSE) % 3 - 1) * 12; z += .02; }
   if (o.punch && tt >= o.punch) z += .16 * back((tt - o.punch) / .2);
-  const [fx, fy] = o.focus || [540, 860]; g.save(); g.translate(fx + x, fy + y); g.scale(z, z); g.translate(-fx, -fy); S.draw(scene(g, tt, S.d, o)); g.restore();
+  const [fx, fy] = o.focus || [540, 860]; g.save(); g.translate(fx + x, fy + y); g.scale(z, z); g.translate(-fx, -fy); const q = scene(g, tt, S.d, o), b = S.beats.find((x) => x[1] < S.b); q.beat = b ? b[1] - S.a : S.d / 2; S.draw(q); g.restore();
   if (o.flash && t < .1) { g.fillStyle = 'rgba(240,238,225,.75)'; g.fillRect(0, 0, 1080, 1920); }
 }
-function vignette(g) { const V = g.createRadialGradient(540, 860, 640, 540, 900, 1330); V.addColorStop(0, 'rgba(0,0,0,0)'); V.addColorStop(1, 'rgba(6,6,4,.5)'); g.fillStyle = V; g.fillRect(0, 0, 1080, 1920); }
-function caption(g, s) { let z = 104; g.font = `${z}px "Serif"`; const w = g.measureText(s).width; if (w > 860) z *= 860 / w; g.save(); g.font = `${z}px "Serif"`; g.textAlign = 'center'; g.lineJoin = 'round'; g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 12; g.shadowOffsetX = 5; g.shadowOffsetY = 7; g.strokeStyle = 'rgba(14,11,9,.92)'; g.lineWidth = 7; g.strokeText(s, 540, 1206); g.shadowBlur = 5; g.fillStyle = '#fbfaf5'; g.fillText(s, 540, 1206); g.restore(); }
+function caption(g, s, [k, col, glow, dx, dy] = [1, '#fbfaf5', 0, 0, 0]) { let z = 104; g.font = `${z}px "Serif"`; const w = g.measureText(s).width; z *= Math.min(k, 860 / w, k > 1 ? 980 / w : 9); g.save(); g.translate(dx, dy); g.font = `${z}px "Serif"`; g.textAlign = 'center'; g.lineJoin = 'round'; g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 12; g.shadowOffsetX = 5; g.shadowOffsetY = 7; g.strokeStyle = 'rgba(14,11,9,.92)'; g.lineWidth = 7; if (glow) { g.shadowColor = 'rgba(214,24,8,.95)'; g.shadowBlur = 46; g.shadowOffsetX = g.shadowOffsetY = 0; g.strokeText(s, 540, 1206); } g.strokeText(s, 540, 1206); g.shadowBlur = 5; g.fillStyle = col; g.fillText(s, 540, 1206); g.restore(); }
 // plan: { dur, named, placed, start, shots: [{ a, b }], captions: [[a, b, text]] } from voice.py
 function movie(story, plan) {
-  const shots = story.shots.map(([txt, a, b], i) => ({ o: typeof a === 'function' ? {} : a, draw: typeof a === 'function' ? a : b, i, a: plan.shots[i][0], b: plan.shots[i][1], d: plan.shots[i][1] - plan.shots[i][0] }));
+  let act = 'calm'; const shots = story.shots.map(([txt, a, b], i) => ({ act: act = (typeof a === 'object' && a.act) || act, beats: (plan.beats || []).filter((x) => x[0] === i).map((x) => [x[1], x[2]]), o: typeof a === 'function' ? {} : a, draw: typeof a === 'function' ? a : b, i, a: plan.shots[i][0], b: plan.shots[i][1], d: plan.shots[i][1] - plan.shots[i][0] }));
+  shots.forEach((s, i) => { const n = shots[i + 1]; if (n) for (const b of n.beats) if (b[0] === 'doom' && b[1] - s.b < .1) s.beats.push(b); }); // so that its black moment falls into the shot before
   const meta = { at: story.at, country: story.country, place: story.place, named: plan.named, placed: plan.placed }, XF = .3;
   return { dur: plan.dur, frames: Math.round(plan.dur * FPS), draw(g, f) {
     const t = f / FPS; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-    if (t < plan.start) { G.draw(g, t, meta); G.grey(g, clamp((t - plan.grey) / .12)); const k = clamp((t - (plan.start - XF)) / XF); if (k > 0) { const c = this.tmp || (this.tmp = I.createCanvas(1080, 1920)), h = c.getContext('2d'); h.setTransform(1, 0, 0, 1, 0, 0); shot(h, shots[0], 0); vignette(h); g.globalAlpha = k; g.drawImage(c, 0, 0); g.globalAlpha = 1; } return; }
+    if (t < plan.start) { G.draw(g, t, meta); G.grey(g, clamp((t - plan.grey) / .12)); const k = clamp((t - (plan.start - XF)) / XF); if (k > 0) { const c = this.tmp || (this.tmp = I.createCanvas(1080, 1920)), h = c.getContext('2d'); h.setTransform(1, 0, 0, 1, 0, 0); shot(h, shots[0], 0); D.over(h, shots[0].act, shots[0].a, []); g.globalAlpha = k; g.drawImage(c, 0, 0); g.globalAlpha = 1; } return; }
     if (t >= plan.loop) { G.draw(g, 0, { ...meta, named: 99 }); return; } // back to the start, so the video loops
-    let S = shots[0]; for (const x of shots) if (t + 1e-6 >= x.a) S = x; shot(g, S, t - S.a); vignette(g);
-    const c = plan.captions.find((x) => t + 1e-6 >= x[0] && t < x[1]); if (c) caption(g, c[2]);
+    let S = shots[0]; for (const x of shots) if (t + 1e-6 >= x.a) S = x; shot(g, S, t - S.a); if (D.over(g, S.act, D.near(S.beats, t) ? t : S.a + Math.floor((t - S.a) * POSE + 1e-6) / POSE, S.beats)) return; // the black moment before a big beat
+    const c = plan.captions.find((x) => t + 1e-6 >= x[0] && t < x[1]); if (c) caption(g, c[2], D.words(S.beats, t));
   }, key(f) { // frames with the same key look the same, so they are drawn once
-    const t = f / FPS; if (t < plan.start || t >= plan.loop) return 'f' + (t >= plan.loop ? 'end' : f); let S = shots[0]; for (const x of shots) if (t + 1e-6 >= x.a) S = x; const c = plan.captions.findIndex((x) => t + 1e-6 >= x[0] && t < x[1]); return `${S.i}|${Math.floor((t - S.a) * POSE + 1e-6)}|${c}|${S.o.flash && t - S.a < .1 ? 1 : 0}`; } };
+    const t = f / FPS; if (t < plan.start || t >= plan.loop) return 'f' + (t >= plan.loop ? 'end' : f); let S = shots[0]; for (const x of shots) if (t + 1e-6 >= x.a) S = x; const c = plan.captions.findIndex((x) => t + 1e-6 >= x[0] && t < x[1]); if (D.near(S.beats, t)) return 'f' + f; return `${S.i}|${Math.floor((t - S.a) * POSE + 1e-6)}|${c}|${S.o.flash && t - S.a < .1 ? 1 : 0}`; } };
 }
-module.exports = { FPS, movie, scene, shot, caption, vignette, G };
+module.exports = { FPS, movie, scene, shot, caption, G };
