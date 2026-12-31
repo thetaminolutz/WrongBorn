@@ -92,12 +92,12 @@ def put(name, t, gain, end=None):
     x = snd[name]; a = max(0, int(t * SR)); x = x[:int((end - t) * SR)] if end else x; q = min(len(x), n - a)
     if q > 0: y = x[:q] * gain; k = min(1500, q); y[-k:] *= np.linspace(1, 0, k)[:, None]; fx[a:a + q] += y
 for i, a in enumerate(P['ticks']): put('tick2' if i % 2 else 'tick', a, .34 + .16 * (i / len(P['ticks'])) ** 2)
-put('land', STOP, .85); put('swell', plan['grey'], .62, plan['start'])
+put('land', STOP, .85); put('swell', plan['grey'], .54, plan['start'])
 for i, s in enumerate(s for p in parts[2:] for s in p['shots']):
     for name, dt, gain in s['fx']: put(name, plan['shots'][i][0] + dt, .42 * gain, plan['shots'][i][1] + .3 if name in ('rain', 'wind', 'crickets', 'type') else None)
 bed = load('bed'); tense = load('tense'); a = int(plan['start'] * SR); long = lambda x, k: np.tile(x, (k // len(x) + 1, 1))[:k]
-music = np.zeros((n, 2)); music[a:] = long(bed / rms(bed), n - a) * .078 + long(tense / rms(tense), n - a) * .054; music[a:] *= sm((tt[a:] - plan['start']) / .12)[:, None]
-music[:a] += bed[SR * 40:SR * 40 + a] / rms(bed) * .028 * sm((plan['grey'] - .06 - tt[:a]) / .06)[:, None]; music *= sm((plan['dur'] - tt) / .3)[:, None] * P.get('music', 1)
+music = np.zeros((n, 2)); music[a:] = long(bed / rms(bed), n - a) * .052 + long(tense / rms(tense), n - a) * .034; music[a:] *= sm((tt[a:] - plan['start']) / .12)[:, None]
+music[:a] += bed[SR * 40:SR * 40 + a] / rms(bed) * .022 * sm((plan['grey'] - .06 - tt[:a]) / .06)[:, None]; music *= sm((plan['dur'] - tt) / .3)[:, None] * P.get('music', 1)
 music -= band(music, 900, 4500, 1) * (.5 * talk)[:, None]; music *= (1.12 - .34 * talk)[:, None]; fx -= band(fx, 900, 4500, 1) * (.35 * talk)[:, None]  # a little room for the words
 x = (v[:, None] + fx + music) * 1.62; peak = maximum_filter1d(np.abs(x).max(1), int(.006 * SR)); gain = np.minimum(1, .80 / np.maximum(peak, 1e-6)); gain = uniform_filter1d(minimum_filter1d(gain, int(.05 * SR)), int(.05 * SR)); x = np.tanh(x * gain[:, None] * .9) / np.tanh(.72) * .80; x *= .86 / max(.86, np.abs(x).max()); sf.write(D + '/mix.wav', x, SR)
 bad = []  # can every word still be understood with all this around it?

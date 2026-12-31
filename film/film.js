@@ -32,12 +32,12 @@ function caption(g, s) { let z = 104; g.font = `${z}px "Serif"`; const w = g.mea
 // plan: { dur, named, placed, start, shots: [{ a, b }], captions: [[a, b, text]] } from voice.py
 function movie(story, plan) {
   const shots = story.shots.map(([txt, a, b], i) => ({ o: typeof a === 'function' ? {} : a, draw: typeof a === 'function' ? a : b, i, a: plan.shots[i][0], b: plan.shots[i][1], d: plan.shots[i][1] - plan.shots[i][0] }));
-  const meta = { at: story.at, country: story.country, place: story.place, named: plan.named, placed: plan.placed }, XF = .5, INTO = .15; // the first scene fades in over the grey globe and is all there shortly after its first word begins
+  const meta = { at: story.at, country: story.country, place: story.place, named: plan.named, placed: plan.placed, grey: plan.grey }, XF = .5, INTO = .15; // the first scene fades in over the grey globe and is all there shortly after its first word begins
   return { dur: plan.dur, frames: Math.round(plan.dur * FPS), draw(g, f) {
     const t = f / FPS; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
     const cap = () => { const c = plan.captions.find((x) => t + 1e-6 >= x[0] && t < x[1]); if (c) caption(g, c[2]); };
     if (t < plan.start + INTO) { G.draw(g, t, meta); G.grey(g, t >= plan.grey ? 1 : 0); const k = clamp((t - (plan.start + INTO - XF)) / XF); if (k > 0) { const c = this.tmp || (this.tmp = I.createCanvas(1080, 1920)), h = c.getContext('2d'); h.setTransform(1, 0, 0, 1, 0, 0); shot(h, shots[0], Math.max(0, t - plan.start)); vignette(h); g.globalAlpha = k; g.drawImage(c, 0, 0); g.globalAlpha = 1; } cap(); return; }
-    if (t >= plan.loop) { G.draw(g, 0, { ...meta, named: 99 }); return; } // back to the start, so the video loops
+    if (t >= plan.loop) { G.draw(g, 0, { ...meta, named: 99, grey: 0 }); return; } // back to the start, so the video loops
     let S = shots[0]; for (const x of shots) if (t + 1e-6 >= x.a) S = x; shot(g, S, t - S.a); vignette(g);
     cap();
   }, key(f) { // frames with the same key look the same, so they are drawn once

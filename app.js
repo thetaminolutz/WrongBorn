@@ -7,7 +7,7 @@ import './lib/pour.js?v=1';
 import { tapHaptic, slideHaptic } from './lib/haptics.js?v=1';
 
 // The Claude chat that makes the videos: always the same one.
-const VIDEO_CHAT = 'https://claude.ai/code/session_01TmkYFmLVvg4eNhmXyXN7nb';
+const VIDEO_CHAT = 'https://claude.ai/code/session_01TmkYFkze6BWorvoroRnAed';
 // The best times to reach people in the USA, in German time: morning, afternoon and evening in New York (8:30, 15:30, 21:30).
 const POST_TIMES = ['14:30', '21:30', '03:30'];
 

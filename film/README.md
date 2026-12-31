@@ -59,8 +59,8 @@ module.exports = { at: [lat, lon], country: 'Nepal', place: 'Achham',   // where
 
 They want it exactly like their first videos:
 
-- **Very dramatic: the country.** The wheel ticks slower and slower, the needle draws back and stabs, a deep hit, the name jumps in, everything is silent for a blink, then it all turns grey while the strings swell into the first shot. This is built in and the same in every video; nothing to do for it.
-- **Half as dramatic: the rest.** The eerie music runs on evenly behind the voice. The pictures and the sentences are the horror. No effects on single words, no flashes, no coloured captions, no music that jumps from mood to mood. `shake` or `punch` once or twice, at the scream.
+- **Very dramatic: the country.** The wheel ticks slower and slower, the needle draws back and stabs, a deep hit shakes the picture, black rays shoot out of the country, the name jumps in, everything is silent for a blink, then it all turns grey and the rays close in while the strings swell into the first shot. This is built in and the same in every video; nothing to do for it.
+- **Half as dramatic: the rest.** The eerie music runs on evenly and quietly behind the voice. The pictures and the sentences are the horror. No effects on single words, no flashes, no coloured captions, no music that jumps from mood to mood. `shake` or `punch` once or twice, at the scream.
 - **No echo or reverb on the voice, ever.**
 
 ### Drawing: `(s) => { ... }`, 1080 x 1920, called 15 times a second
