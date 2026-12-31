@@ -10,7 +10,7 @@ One prompt from the app = one finished TikTok video (9:16, 95 to 115 seconds, En
 3. **Write** `film/stories/<name>.js`. Copy the way `film/stories/toraja.js` is built; read that file once, it uses nearly everything there is.
 4. `node film/make.js <name> script` counts words and seconds. Then start `node film/make.js <name> voice` in the background (about two minutes).
 5. **Look** meanwhile: `node film/make.js <name> sheet` draws every shot into one picture (two seconds). Open it. Fix what is wrong: hands or props that float, faces covered by something or cut off, text that runs over, two shots in a row that look the same, anything important below y 1500 (TikTok's buttons and text are there) or under the caption (y 1130 to 1230). `look 12 13` shows single shots big, at their start, middle and end.
-6. Voice done: lines with CHECK show words that were heard wrong. For the place in part 1 a similar spelling is fine (`achham > akam`), a missing one is not. Record these again with `voice 4 7` (their numbers); `hard to understand in the mix` names parts where music or beats cover the voice: take a beat away there. If a word stays wrong, choose another one, or spell a name the way it sounds with `say: { Toraja: 'Toe-rah-jah' }`.
+6. Voice done: lines with CHECK show words that were heard wrong. For the place in part 1 a similar spelling is fine (`achham > akam`), a missing one is not. Record these again with `voice 4 7` (their numbers); `hard to understand in the mix` names parts where a sound covers the voice: make that sound quieter or take it away. If a word stays wrong, choose another one, or spell a name the way it sounds with `say: { Toraja: 'Toe-rah-jah' }`.
 7. `node film/make.js <name> film` makes the film (about a minute). Look at a few pictures from the finished file.
 8. **Send** the mp4, then the caption in a code block, and one line with the source. Remind them of TikTok's "AI-generated" switch, because the voice is AI. Then add the story to `film/done.md` and push that and the story file to the main branch, so that no other chat makes it again.
 
@@ -52,29 +52,16 @@ module.exports = { at: [lat, lon], country: 'Nepal', place: 'Achham',   // where
 
 - A new shot every 1.5 to 3 seconds: 3 to 9 words each. A sentence can run over several shots.
 - `cam`: in, out, left, right, up, down, fast, still. `focus: [x, y]`, `shake: true`, `punch: .4` (jumps closer at that second), `flash: 1`.
-- `act` and `beat`: the drama, see below.
-- `fx`: `'hit'` or `['knock', seconds after the cut, loudness]` or a list of these. There are bell, clock, creak, crickets, drop, heart, hit, knock, paper, rain, ring (ringing ears), scrape, shutter, sting, thud, type, wail, whisper, whoosh, wind. Cuts without any sound get a whoosh by themselves.
+- `fx`: `'hit'` or `['knock', seconds after the cut, loudness]` or a list of these. There are bell, creak, crickets, heart, hit, knock, paper, rain, shutter, sting, thud, type, whoosh, wind. At most one in three shots, and only sounds of something one sees; `sting` once or twice in a video.
 - `pause`: seconds of silence after these words. Only for the two or three biggest moments (.4 to .8).
 
-### The drama: too much is right
+### How much drama
 
-They want these videos **overdramatic**. Two things in the options do it, in picture and sound at once:
+They want it exactly like their first videos:
 
-- `act: 'dread'` changes the mood from this shot on: its own music, light, fog and camera speed. **calm** (only the eerie music; the everyday part), **dread** (a heart and creeping strings; something is wrong), **panic** (racing strings and war drums; only for the three or four shots around the scream), **sorrow** (a broken music box and a choir; the loving answer, the goodbye), **truth** (giant steps and a choir; from "the creepiest part" to the end). Five to eight changes in a video.
-- `beat: ['doom', 'sick']` hits **on a word** (or on seconds after the cut: `['shock', .1]`; several: `[['heart', 0], ['whisper', .2]]`). `s.beat` is its time in the drawing, for things that change with it: `s.after(s.beat)`.
-
-| Beat | Picture | Sound | For |
-|---|---|---|---|
-| `doom` | black moment, flash, black bars, darkness closes in | music stops, deep brass and a boom | the terrible word: "sick", "died" |
-| `shock` | white and red flash, zoom, shaking, torn colours, red caption | string stab and boom | something jumps at you |
-| `panic` | the whole shot shakes in red, yellow caption | scraping, stab | the scream, once |
-| `thunder` | lightning | thunder | outside, or the light goes out |
-| `heart` | red pulse at the edges | heartbeat through the whole shot | coming closer, waiting |
-| `whisper` | darkness creeps in | voices | touching what one must not touch |
-| `sad` | slow, blue | wailing voice, the last word echoes | the loving, terrible sentence |
-| `glitch` | the picture tears | electric noise | numbers and facts nobody believes |
-
-About every second or third shot has a beat, 20 to 28 in a video: the first one in the second shot already. Never the same one twice in a row, and before the biggest `doom` two quiet shots, so that it can hit. Full-screen flashes never come more than three times a second (dangerous for people with epilepsy); keep it that way if you change `drama.js`.
+- **Very dramatic: the country.** The wheel ticks slower and slower, the needle draws back and stabs, a deep hit, the name jumps in, everything is silent for a blink, then it all turns grey while the strings swell into the first shot. This is built in and the same in every video; nothing to do for it.
+- **Half as dramatic: the rest.** The eerie music runs on evenly behind the voice. The pictures and the sentences are the horror. No effects on single words, no flashes, no coloured captions, no music that jumps from mood to mood. `shake` or `punch` once or twice, at the scream.
+- **No echo or reverb on the voice, ever.**
 
 ### Drawing: `(s) => { ... }`, 1080 x 1920, called 15 times a second
 
