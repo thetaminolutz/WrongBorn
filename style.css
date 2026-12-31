@@ -1,0 +1,302 @@
+/* Black app with a lava lamp behind Liquid Glass controls and orange accents. One screen, no scrolling. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --text: rgba(255, 255, 255, .92);
+  --cream: #F4EFE6;
+  /* The accent: starts in the red of the needle and wanders through the rainbow (lib/rainbow.js). -2 is the far end of every gradient. */
+  --rgb: 255, 64, 46;
+  --rgb-2: 214, 150, 0;
+  --orange: rgb(var(--rgb));
+  --orange-2: rgb(var(--rgb-2));
+  --mid: 72px;   /* main button */
+  --home-y: max(46dvh, 444px); /* its height above the bottom on the start screen, with room for the settings below: where the eye of the opening animation is */
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; color: var(--text); touch-action: pan-x; }
+body {
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html { background: #000; }
+/* iOS opens a home screen app one status bar too short and paints a black bar below it. Only when the root asks for the
+   full screen does it grow the app, within a second. Percent, dvh and taller elements don't do it. */
+@media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; } }
+button { font: inherit; color: inherit; }
+/* Lava lamp (lib/lava.js). Dimmer behind the slides, so they stay the brightest thing. */
+.lava { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity 1.4s ease; }
+.lit .lava { opacity: .6; }
+.lit.home .lava { opacity: 1; }
+[hidden] { display: none !important; }
+
+/* ---------- Liquid Glass, measured from iOS 26 ----------
+   Over black it is an even #1D1D1D; 31% of what is behind comes through, blurred by 6px. The edge light is a hairline
+   at the top and bottom that fades out around the curve and glows a few pixels into the glass. */
+.glass {
+  --r: 999px;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: var(--r);
+  color: var(--text);
+  background: rgba(42, 42, 42, .69);
+  -webkit-backdrop-filter: blur(6px) saturate(150%);
+  backdrop-filter: blur(6px) saturate(150%);
+  /* only what the display can move by itself, so it runs at 120 frames a second */
+  transition: scale .6s var(--spring), translate .6s var(--spring), opacity .3s ease;
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .27), rgba(255, 255, 255, .03) min(42%, 22px), rgba(255, 255, 255, .03) max(58%, 100% - 22px), rgba(255, 255, 255, .25));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 1;
+}
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 3px 4px -2px rgba(255, 255, 255, .09), inset 0 -3px 4px -2px rgba(255, 255, 255, .07);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Corners that aren't half circles are Apple's continuous ones, cut by lib/squircle.js; the edge light follows. */
+.glass[data-squircle]::before { padding: 0; -webkit-mask: var(--edge) 0 0 / 100% 100% no-repeat; mask: var(--edge) 0 0 / 100% 100% no-repeat; }
+
+/* ---------- Buttons: a symbol and its word under it ---------- */
+.w { font-size: 10px; font-style: normal; font-weight: 600; line-height: 1; white-space: nowrap; }
+.btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-decoration: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none; /* a finger that moves away belongs to the button, not to scrolling */
+}
+/* Glass lights up under the finger. How it swells and stretches: glass.js */
+:is(.btn, .caption)::after {
+  background: rgba(255, 255, 255, 0);
+  transition: background-color .06s ease-out;
+}
+/* On in 150 ms: all of it a little brighter, plus a wide, faint sheen where the finger is. Off in 60. */
+:is(.btn, .caption).held::after {
+  background-color: rgba(255, 255, 255, .14);
+  background-image: radial-gradient(circle 70px at var(--mx) var(--my), rgba(255, 255, 255, .07), transparent);
+  transition-duration: .15s;
+}
+.btn:disabled { cursor: default; pointer-events: none; }
+/* Symbols and lines in the accent carry the gradient too */
+.one { stop-color: var(--orange); }
+.two { stop-color: var(--orange-2); }
+.s-pick button[aria-pressed="true"] svg, .menu-list svg, .row svg, .s-tiles svg, .p-tiles svg, .s-big svg, .s-ring, .toast .yes, .party p svg { stroke: url(#rainbow) var(--orange); }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.side { width: 60px; height: 60px; }
+.side svg { width: 21px; height: 21px; }
+.side:disabled { opacity: .35; }
+.primary { width: var(--mid); height: var(--mid); color: #fff; }
+.primary svg { width: 27px; height: 27px; }
+.primary .w { font-size: 11px; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .45)); }
+.primary, .orange {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 60%), linear-gradient(120deg, rgb(var(--rgb)) 15%, rgb(var(--rgb-2)) 95%);
+  box-shadow: -7px 0 34px rgba(var(--rgb), .5), 7px 0 34px rgba(var(--rgb-2), .5), 0 0 6px rgba(0, 0, 0, .35); /* the glow is centred */
+}
+/* keeps white readable on yellow and green */
+:is(.primary, .orange) svg { filter: drop-shadow(0 0 2px rgba(0, 0, 0, .45)) drop-shadow(0 1px 3px rgba(0, 0, 0, .3)); }
+
+/* The three buttons: in the middle on the start screen, at the bottom once there are slides. */
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + var(--safe-b));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  z-index: 10;
+  transition: transform .75s cubic-bezier(.3, 1.3, .5, 1), opacity .3s ease;
+}
+.home .bar { transform: translate(-50%, calc(14px + var(--safe-b) + var(--mid) / 2 - var(--home-y))); }
+.mid { position: relative; z-index: 1; }
+.home .primary { scale: 1.45; }
+.home.waiting .primary { scale: 1.22; }
+/* Nothing to clear or save yet: the side buttons stay hidden behind the main one. */
+.home:not(.waiting) .side.left { translate: 78px 0; }
+.home:not(.waiting) .side.right { translate: -78px 0; }
+.home:not(.waiting) .bar .side { scale: .4; opacity: 0; pointer-events: none; }
+/* Under the main button: the settings as a list, like in Apple's Settings app. */
+.opts {
+  --r: 28px;
+  position: fixed;
+  left: calc(50% - min(345px, 100vw - 32px) / 2);
+  bottom: calc(var(--home-y) - 80px);
+  translate: 0 100%;
+  width: min(345px, 100vw - 32px);
+  padding: 3px 0;
+  z-index: 9; /* behind the main button, which it comes out of (lib/pour.js) */
+  transition: opacity .18s ease, scale .4s cubic-bezier(.25, .9, .3, 1);
+}
+.opt { position: relative; height: 50px; }
+.opt + .opt::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; height: 1px; background: rgba(255, 255, 255, .09); }
+.opt button { position: relative; display: flex; align-items: center; gap: 13px; width: 100%; height: 50px; padding: 0 16px 0 17px; border: 0; background: none; font-size: 16px; text-align: left; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.opt button::before { content: ""; position: absolute; inset: 3px 6px; border-radius: 22px; background: rgba(255, 255, 255, .1); opacity: 0; transition: opacity .3s ease; }
+.opt button:active::before { opacity: 1; transition-duration: .05s; }
+.opt i { flex: none; display: grid; width: 22px; height: 22px; }
+.opt i svg { grid-area: 1 / 1; width: 22px; height: 22px; stroke: url(#rainbow) var(--orange); }
+.opt b { flex: 1; font-weight: 500; }
+.opt span { font-size: 15px; color: rgba(255, 255, 255, .6); white-space: nowrap; }
+a.opt-link { color: inherit; text-decoration: none; }
+.opt .more { flex: none; width: 15px; height: 15px; margin-left: -6px; stroke-width: 2.4; color: rgba(255, 255, 255, .4); }
+.pick.on .i-shuffle, .pick:not(.on) .i-tag { display: none; }
+/* The topic menu pops out of the value in its row, which is gone meanwhile; the settings stay and step back a little. */
+.pick span, .pick .more { transition: opacity .14s ease; }
+.pick.melted span, .pick.melted .more { opacity: 0; transition-duration: .05s; }
+.opts.behind { scale: .965; }
+/* ---------- Page ---------- */
+main {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  /* top: below the area iOS blurs under the status bar */
+  padding: calc(36px + var(--safe-t)) 0 calc(14px + var(--mid) + 16px + var(--safe-b));
+}
+.top { display: flex; flex-direction: column; align-items: center; flex: none; }
+
+.mark { display: block; width: 226px; height: auto; margin-bottom: 9px; }
+
+/* Topic menu: its row melts into it and it grows upwards. lib/menu.js places it, draws the glass and, while it moves, the text. */
+.menu-back { position: fixed; inset: 0; z-index: 14; background: rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity .28s ease; }
+.menu-back.on { opacity: 1; pointer-events: auto; }
+.menu { position: fixed; top: 0; left: 0; z-index: 15; padding: 12px; pointer-events: none; }
+.menu canvas { position: absolute; left: 0; bottom: 0; }
+.menu.leaving canvas { opacity: 0; transition: opacity .09s linear; }
+.menu-list {
+  position: relative;
+  width: 240px;
+  max-height: var(--room, 80dvh);
+  padding: 8px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  border-radius: 34px;
+  opacity: 0;
+  pointer-events: auto;
+}
+.menu-list.real, .menu-list.measure, .flat .menu-list { opacity: 1; }
+/* Without WebGL: a plain glass menu */
+.flat canvas { display: none; }
+.flat .menu-list { background: rgba(42, 42, 42, .69); -webkit-backdrop-filter: blur(6px) saturate(150%); backdrop-filter: blur(6px) saturate(150%); }
+.menu-list::-webkit-scrollbar { display: none; }
+.menu-list button {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  position: relative;
+  height: 35px;
+  padding: 0 16px 0 14px;
+  border: 0;
+  background: none;
+  font-size: 15.5px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The row under the finger, measured from the Notes app: a capsule as high as the row, 10 points from the sides. It follows the finger. */
+.menu-list > i { position: absolute; left: 10px; right: 10px; top: 0; height: 35px; border-radius: 17.5px; background: rgba(255, 255, 255, .125); opacity: 0; transition: opacity .2s ease; }
+.menu-list > i.on { opacity: 1; transition: opacity .06s ease, translate .22s cubic-bezier(.25, 1.15, .5, 1); }
+.menu-list svg { flex: none; width: 18px; height: 18px; stroke-width: 2.4; color: var(--orange); visibility: hidden; }
+.menu-list [aria-checked="true"] { font-weight: 600; }
+.menu-list [aria-checked="true"] svg { visibility: visible; }
+.menu-list hr { height: 1px; margin: 6px 22px; border: 0; background: rgba(255, 255, 255, .12); }
+
+.times {
+  display: flex;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, .6);
+}
+.times span + span::before { content: "\00b7"; margin: 0 7px; font-weight: 800; color: var(--orange); }
+
+.msg { flex: none; margin: 0; width: min(340px, calc(100vw - 40px)); text-align: center; font-size: 14px; color: rgba(255, 255, 255, .6); }
+.error { color: #ff8a80; }
+/* Above the buttons: iOS shows its own Paste bubble below them. */
+.home .msg { position: fixed; left: 50%; bottom: calc(var(--home-y) + 76px); transform: translateX(-50%); }
+
+/* ---------- Done: a glass bubble from the top (lib/toast.js) ---------- */
+/* Like a notification: it waits small behind the Dynamic Island (11 to 48 points from the top), slides down out of it with
+   Apple's spring and goes back up. It stays off the very edge of the screen, where iOS would start to blur the top. */
+.toast {
+  position: fixed;
+  top: calc(16px + var(--safe-t));
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+  height: 44px;
+  padding: 0 17px;
+  align-items: center;
+  /* With a notch (47 to 50 points) or none there is no island to hide behind: all the way out of the screen. */
+  translate: -50% calc(-8.5px - var(--safe-t) - clamp(0px, (55px - var(--safe-t)) * 100, 60px));
+  scale: .5;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(52, 52, 54, .8);
+  transition: translate .42s cubic-bezier(.45, 0, .55, 1), scale .42s cubic-bezier(.45, 0, .55, 1), opacity .1s .32s linear;
+}
+.toast.on { translate: -50% 0; scale: 1; opacity: 1; transition: translate .75s linear(0, 0.042, 0.142, 0.269, 0.404, 0.533, 0.647, 0.745, 0.825, 0.887, 0.934, 0.968, 0.991, 1.006, 1.015, 1.019, 1.02, 1.019, 1.017, 1.015, 1.012, 1.009, 1.007, 1.005, 1.003, 1.002, 1.001, 1.001, 1, 1, 1), scale .75s linear(0, 0.042, 0.142, 0.269, 0.404, 0.533, 0.647, 0.745, 0.825, 0.887, 0.934, 0.968, 0.991, 1.006, 1.015, 1.019, 1.02, 1.019, 1.017, 1.015, 1.012, 1.009, 1.007, 1.005, 1.003, 1.002, 1.001, 1.001, 1, 1, 1), opacity .06s linear; }
+.toast svg { width: 22px; height: 22px; }
+.toast span { white-space: nowrap; }
+.toast .yes { stroke-width: 2.6; stroke-dasharray: 22; }
+.toast.on .yes { animation: write .4s .22s ease-out backwards; }
+.toast .no { stroke: rgba(255, 255, 255, .75); }
+.toast .dim { opacity: .5; }
+@keyframes write { from { stroke-dashoffset: 22; } }
+
+/* ---------- Opening animation (splash.js) ---------- */
+.splash { position: fixed; inset: 0; z-index: 100; background: #000; overflow: hidden; transition: opacity .2s; }
+.splash.done { opacity: 0; pointer-events: none; }
+/* Then the main button pops out where the globe was, sends out a ring, and the others slide out from behind it.
+   So do the settings, see lib/pour.js. */
+.arriving .primary { animation: pop .7s cubic-bezier(.3, 1.9, .5, 1) both; }
+.arriving .ring { animation: ring .9s .16s ease-out; }
+.arriving .bar .side { animation: slide .7s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+.arriving .side.left { --from: 78px; }
+.arriving .side.right { --from: -78px; }
+.arriving .mark { animation: fade .6s .2s ease-out backwards; }
+.arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes pop { from { scale: 0; } }
+@keyframes ring { from { scale: 1; opacity: .9; } to { scale: 3; opacity: 0; } }
+@keyframes slide { from { translate: var(--from) 0; scale: .4; opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes drop { from { translate: 0 -10px; opacity: 0; } }
+@keyframes rise-in { from { translate: 0 24px; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

@@ -1,0 +1,31 @@
+// The opening: a drawn globe spins like a roulette wheel, slows down and stops with the needle on the country.
+const I = require('./ink.js'); const { oval, tone, text, rng, clamp, LINE } = I;
+const { geoOrthographic, geoPath, geoCentroid, geoContains } = require('d3-geo'); const topo = require('topojson-client'); const atlas = require('world-atlas/countries-110m.json');
+const lands = topo.feature(atlas, atlas.objects.countries).features, coast = topo.mesh(atlas, atlas.objects.countries, (a, b) => a === b), borders = topo.mesh(atlas, atlas.objects.countries, (a, b) => a !== b);
+const X = 540, Y = 1050, R = 428, LIFT = 34; // the needle points at a spot 34 degrees above the middle
+const STOP = 2.9; // seconds until it stands still
+const TURNS = 2.6 * 360;
+const spin = (t) => { const p = clamp(t / STOP); return TURNS * Math.pow(1 - p, 2.6); }; // degrees left to go
+// the moments the wheel clicks: every 15 degrees
+const ticks = () => { const out = []; let last = Math.ceil(spin(0) / 15); for (let t = 0; t < STOP; t += .002) { const k = Math.ceil(spin(t) / 15); if (k !== last) { if (!out.length || t - out[out.length - 1] > .042) out.push(+t.toFixed(3)); last = k; } } return out; };
+function countryAt(lon, lat) { return lands.find((f) => geoContains(f, [lon, lat])); }
+function draw(g, t, o) { // o: { at: [lat, lon], country, place, named, placed, grey }
+  const [lat, lon] = o.at, turn = spin(t), rot = [-lon + turn, -(lat - LIFT), 0];
+  const bg = g.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#34466e'); bg.addColorStop(1, '#2a3b62'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
+  const r = rng(3); for (let i = 0; i < 110; i++) { g.globalAlpha = .4 + r() * .6; tone(g, oval(r() * 1080, r() * 1920, 1.5 + r() * 3, undefined, 6), '#dfe6f2'); } g.globalAlpha = 1;
+  g.fillStyle = '#38548f'; g.beginPath(); g.arc(X, Y, R + 40, 0, 7); g.fill();
+  const G = g.createRadialGradient(X - 60, Y - 60, 60, X, Y, R); G.addColorStop(0, '#62a8ec'); G.addColorStop(.72, '#5a9ce0'); G.addColorStop(1, '#33598f'); g.fillStyle = G; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill();
+  const pr = geoOrthographic().scale(R).translate([X, Y]).rotate(rot).clipAngle(90).precision(.6), p = geoPath(pr, g);
+  const fast = Math.abs(spin(t) - spin(t + .03)) > 9; g.fillStyle = '#a9b270'; g.beginPath(); for (const f of lands) p(f); g.fill();
+  const under = !fast && countryAt(lon - turn, lat); if (under) { g.fillStyle = t >= STOP ? '#f4d553' : '#dfe39a'; g.beginPath(); p(under); g.fill(); }
+  if (!fast) { g.strokeStyle = 'rgba(40,44,30,.55)'; g.lineWidth = 2; g.beginPath(); p(borders); g.stroke(); } g.strokeStyle = '#1d2017'; g.lineWidth = fast ? 3 : 4; g.beginPath(); p(coast); g.stroke();
+  if (under && t >= STOP) { g.lineWidth = 5; g.beginPath(); p(under); g.stroke(); }
+  const S = g.createRadialGradient(X - 70, Y - 70, R * .5, X, Y, R); S.addColorStop(0, 'rgba(10,20,50,0)'); S.addColorStop(1, 'rgba(10,18,40,.5)'); g.fillStyle = S; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill(); g.strokeStyle = LINE; g.lineWidth = 7; g.beginPath(); g.arc(X, Y, R + 2, 0, 7); g.stroke();
+  // needle: it shivers while the wheel turns
+  const speed = Math.abs(spin(t) - spin(t + .02)), a = t < STOP ? -.26 * clamp(speed / 14) * (Math.floor(t * 30) % 2 ? 1 : .7) : .12 * Math.exp(-(t - STOP) * 9) * Math.sin((t - STOP) * 34); g.save(); g.translate(X, 636); g.rotate(a); g.fillStyle = '#ee6b45'; g.strokeStyle = LINE; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-19, 30); g.lineTo(19, 30); g.lineTo(0, 174); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fbf8ee'; g.beginPath(); g.arc(0, 0, 42, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#2a211c'; g.beginPath(); g.arc(0, 0, 15, 0, 7); g.fill(); g.restore();
+  const T = (s, y, size, c, b = .06) => { let z = size; g.font = `${z}px "Hand"`; const w = g.measureText(s).width; if (w > 900) z *= 900 / w; g.save(); g.shadowColor = 'rgba(20,14,10,.9)'; g.shadowBlur = 16; text(g, s, X, y, z, { fill: c, edge: '#2a211c', edgeW: z * .2, bold: b }); g.restore(); text(g, s, X, y, z, { fill: c, bold: b }); };
+  if (t < o.named) { T('Where will you be born', 432, 100, '#fdfaf0'); T('this time?', 544, 100, '#f8d64a'); }
+  else { const k = clamp((t - o.named) / .14), s = k < 1 ? 1.25 - .25 * k : 1; g.save(); g.translate(X, 330); g.scale(s, s); g.translate(-X, -330); T(o.country.toUpperCase(), 400, 214, '#fdfaf0', .05); g.restore(); if (o.place && t >= o.placed) T(o.place, 520, 128, '#f8d64a'); }
+}
+function grey(g, k) { if (k <= 0) return; g.save(); g.globalCompositeOperation = 'saturation'; g.globalAlpha = k; g.fillStyle = '#808080'; g.fillRect(0, 0, 1080, 1920); g.globalCompositeOperation = 'multiply'; g.globalAlpha = k * .5; g.fillStyle = '#6a6a6a'; g.fillRect(0, 0, 1080, 1920); g.restore(); }
+module.exports = { draw, grey, ticks, STOP, countryAt };
