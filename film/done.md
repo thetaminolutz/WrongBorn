@@ -5,3 +5,4 @@
 - Benin: wooden dolls for dead twins
 - Indonesia, Toraja: the dead stay at home as "sick" until the funeral is paid (stories/toraja.js)
 - Albania, Accursed Mountains: sworn virgins, the uncle who was born a daughter (stories/albania.js)
+- Colombia, Agua de Dios: the fenced leprosy town with its own money, children who may not touch their mother (stories/colombia.js)
