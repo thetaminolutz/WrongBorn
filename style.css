@@ -248,6 +248,88 @@ main {
 /* Above the buttons: iOS shows its own Paste bubble below them. */
 .home .msg { position: fixed; left: 50%; bottom: calc(var(--home-y) + 76px); transform: translateX(-50%); }
 
+/* ---------- The two sections, always at the bottom: the same distance to the edge on three sides ---------- */
+.tabs {
+  --r: 31px;
+  position: fixed;
+  left: 50%;
+  bottom: 21px;
+  width: min(440px, 100vw - 42px);
+  margin-left: calc(min(440px, 100vw - 42px) / -2);
+  height: 62px;
+  padding: 4px;
+  z-index: 13;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(72, 72, 74, .5);
+  -webkit-backdrop-filter: blur(9px) saturate(150%);
+  backdrop-filter: blur(9px) saturate(150%);
+  touch-action: none;
+}
+/* the dark field slides to the open one */
+.tabs i {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 2);
+  border-radius: 27px;
+  background: rgba(12, 12, 12, .62);
+  transition: translate .5s cubic-bezier(.3, 1.25, .5, 1);
+}
+.saved-open .tabs i { translate: 100% 0; }
+.tabs canvas { position: absolute; left: -24px; top: -24px; pointer-events: none; }
+/* The real one, drawn by lib/tabs.js: here only the blur stays */
+.tabs.live { background: none; }
+.tabs.live :is(i, button svg, .w), .tabs.live::before, .tabs.live::after { visibility: hidden; }
+.tabs button { position: relative; display: grid; place-items: center; align-content: center; gap: 3px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.tabs button svg { width: 25px; height: 25px; stroke-width: 2.2; }
+.tabs [aria-current] { color: var(--orange); }
+/* Something new under Saved */
+.tabs .dot { position: absolute; left: calc(50% + 11px); top: 9px; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(120deg, var(--orange), var(--orange-2)); scale: 0; transition: scale .4s var(--spring); pointer-events: none; }
+.tabs .dot.on { scale: 1; }
+
+/* ---------- Saved: the second page (lib/videos.js) ---------- */
+main { transition: opacity .25s ease, scale .4s cubic-bezier(.25, .9, .3, 1); }
+.saved-open :is(main, .bar, .opts) { opacity: 0; pointer-events: none; }
+.saved-open main { scale: .94; }
+.saved {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(24px + var(--safe-t)) 16px 104px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.saved::-webkit-scrollbar { display: none; }
+.saved > * { flex: none; width: min(440px, 100%); opacity: 0; translate: 0 26px; transition: opacity .25s ease, translate .3s ease; }
+.saved-open .saved > * { opacity: 1; translate: 0 0; transition: opacity .3s ease, translate .6s cubic-bezier(.3, 1.4, .5, 1); }
+.saved-open .saved > .clips { transition-delay: .05s; }
+.saved header { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 2px 0 8px; }
+.saved h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+.saved header button { position: relative; display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 8px; border: 0; background: none; font-size: 15px; color: rgba(255, 255, 255, .6); cursor: pointer; touch-action: manipulation; }
+.saved header button svg { width: 15px; height: 15px; stroke-width: 2.4; }
+.clips { display: grid; gap: 10px; padding-top: 8px; }
+.clips article { display: grid; grid-template-columns: 98px 1.07fr 1fr; grid-template-rows: 1fr auto; column-gap: 8px; row-gap: 8px; --r: 30px; padding: 12px; }
+.clips img { grid-row: 1 / 3; width: 94px; height: 102px; border-radius: 20px; object-fit: cover; background: rgba(255, 255, 255, .07); }
+.clips article > div { grid-column: 2 / 4; min-width: 0; padding-left: 3px; }
+.clips h3, .clips p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.3; }
+.clips h3 { font-size: 17px; font-weight: 600; }
+.clips p { font-size: 13.5px; color: rgba(255, 255, 255, .62); font-variant-numeric: tabular-nums; }
+.clips .when b { color: var(--orange); }
+.clips .none { padding: 26dvh 26px 0; white-space: normal; text-align: center; font-size: 15px; line-height: 1.45; }
+.pill { position: relative; flex-direction: row; gap: 5px; padding: 0 4px; height: 40px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .12); font-size: 13.5px; font-weight: 600; overflow: hidden; touch-action: pan-y; }
+.pill em { position: relative; font-style: normal; font-variant-numeric: tabular-nums; }
+.pill svg { position: relative; flex: none; width: 17px; height: 17px; stroke-width: 2.1; }
+.pill.orange { background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 60%), linear-gradient(120deg, rgb(var(--rgb)) 15%, rgb(var(--rgb-2)) 95%); box-shadow: none; }
+.pill.orange em { filter: drop-shadow(0 0 2px rgba(0, 0, 0, .45)); }
+.pill.busy::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, rgb(var(--rgb)), rgb(var(--rgb-2))); opacity: .75; transform: scaleX(var(--part)); transform-origin: left; transition: transform .2s linear; }
+.pill::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+@media (max-width: 385px) { .pill { gap: 4px; font-size: 13px; } .pill svg { width: 15px; height: 15px; } .clips article { grid-template-columns: 84px 1.07fr 1fr; } .clips img { width: 80px; } }
+
 /* ---------- Done: a glass bubble from the top (lib/toast.js) ---------- */
 /* Like a notification: it waits small behind the Dynamic Island (11 to 48 points from the top), slides down out of it with
    Apple's spring and goes back up. It stays off the very edge of the screen, where iOS would start to blur the top. */
@@ -289,6 +371,7 @@ main {
 .arriving .side.left { --from: 78px; }
 .arriving .side.right { --from: -78px; }
 .arriving .mark { animation: fade .6s .2s ease-out backwards; }
+.arriving.home .tabs { animation: rise-in .7s .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 .arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
 @keyframes pop { from { scale: 0; } }
 @keyframes ring { from { scale: 1; opacity: .9; } to { scale: 3; opacity: 0; } }

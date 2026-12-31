@@ -1,6 +1,6 @@
 # WrongBorn videos: "Where will you be born this time?"
 
-One prompt from the app = one finished TikTok video (9:16, **65 to 75 seconds, never shorter or longer**, English), sent in this chat together with its caption.
+One prompt from the app = one finished TikTok video (9:16, **65 to 75 seconds, never shorter or longer**, English), put into their app together with its caption.
 **Only the story file is new each time.** Voice, captions, cuts, globe, music and film come out of the tools by themselves. Aim: about ten minutes from the prompt to the video. Don't ask anything before it is done.
 
 ## Steps
@@ -12,7 +12,8 @@ One prompt from the app = one finished TikTok video (9:16, **65 to 75 seconds, n
 5. **Look** meanwhile: `node film/make.js <name> sheet` draws every shot into one picture (two seconds). Open it. Fix what is wrong: hands or props that float, faces covered by something or cut off, text that runs over, two shots in a row that look the same, anything important below y 1500 (TikTok's buttons and text are there) or under the caption (y 1130 to 1230). `look 12 13` shows single shots big, at their start, middle and end.
 6. Voice done: its last line gives the real length. If it says TOO SHORT or TOO LONG, change the script; only the changed parts are spoken again. Without 65 to 75 seconds there is no film. Lines with CHECK show words that were heard wrong. For the place in part 1 a similar spelling is fine (`achham > akam`), a missing one is not. Record these again with `voice 4 7` (their numbers); `hard to understand in the mix` names parts where a sound covers the voice: make that sound quieter or take it away. If a word stays wrong, choose another one, or spell a name the way it sounds with `say: { Toraja: 'Toe-rah-jah' }`.
 7. `node film/make.js <name> film` makes the film (about a minute). Look at a few pictures from the finished file.
-8. **Send** the mp4, then the caption in a code block, and one line with the source. Remind them of TikTok's "AI-generated" switch, because the voice is AI. Then add the story to `film/done.md` and push that and the story file to the main branch, so that no other chat makes it again.
+8. **Put it into the app**, every time: `node film/make.js <name> app` (ten seconds) uploads the film, a small picture and the `caption`. They save the film and copy the description there, on the page "Saved"; the newest twelve stay. It has worked when it says `in the app: <name>, ...`; if not, say so with the error. Run it again after every later change to the film or the caption.
+9. **Tell them** in two or three lines that it is in the app, with the source, and send the mp4 here as well. Remind them of TikTok's "AI-generated" switch, because the voice is AI. Then add the story to `film/done.md` and push that and the story file to the main branch, so that no other chat makes it again.
 
 ## The idea
 
@@ -46,7 +47,8 @@ Write numbers as words. Don't explain feelings, show them. No question to the vi
 ```js
 module.exports = { at: [lat, lon], country: 'Nepal', place: 'Achham',   // where the needle lands: a point inside the country
   names: ['Sulawesi'], say: {}, voice: 'Thaddeus', rate: 15.4,              // letters per second. names: words the check may hear in another spelling
-  caption: 'What if you were born in ...? #geography #horror #storytime #...', search: '...', sources: ['https://...'],
+  caption: 'What if you were born in ...? #geography #horror #storytime #...', search: '...', sources: ['https://...'],   // caption: they paste it into TikTok as it is, five hashtags at most
+  cover: 7,   // the shot for the small picture in the app: the uncanny person or thing, big. Without it the third one
   shots: [ ['Words spoken in this shot,', { cam: 'in', fx: ['knock', .3], pause: .4 }, (s) => { /* the picture */ }], ... ] };
 ```
 

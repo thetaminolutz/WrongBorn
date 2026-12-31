@@ -1,6 +1,7 @@
-// node make.js <story>            voice, pictures, film -> work/<story>/<story>.mp4
+// node make.js <story>            voice, pictures, film -> work/<story>/<story>.mp4, and into the app
 // node make.js <story> script     only the text for the voice          node make.js <story> sheet   one picture of every shot
 // node make.js <story> film       pictures and film (after the voice)  node make.js <story> look 12 one shot, big
+// node make.js <story> app        puts the finished film and its description into the app
 const { spawn, spawnSync, execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const [name, step = 'all', ...rest] = process.argv.slice(2), D = path.join(__dirname, 'work', name), F = require('./film.js'), I = require('./ink.js'); fs.mkdirSync(D, { recursive: true });
 const HOME = process.env.WRONGBORN || '/opt/wrongborn', story = require(path.join(__dirname, 'stories', name + '.js')), W = 1080, H = 1920;
@@ -31,4 +32,4 @@ function sheet() { // every shot at three quarters of its time, with its number
   for (const i of list) { const [x, y] = p.shots[i], t0 = Date.now(); m.draw(g, Math.floor((x + (y - x) * .7) * F.FPS)); if (Date.now() - t0 > 220) slow.push(`${i}: ${Date.now() - t0}ms`); q.drawImage(c, (i % cols) * (w + 6), Math.floor(i / cols) * (h + 6), w, h); q.fillStyle = '#e8331f'; q.font = 'bold 22px sans-serif'; q.fillText(String(i), (i % cols) * (w + 6) + 6, Math.floor(i / cols) * (h + 6) + 24); } fs.writeFileSync(path.join(D, 'sheet.png'), s.toBuffer('image/png')); console.log(`${path.join(D, 'sheet.png')}  ${Date.now() - a}ms${slow.length ? '  slow shots: ' + slow.join(', ') : ''}`);
 }
 function look() { const p = plan(), m = F.movie(story, p), ids = rest.map(Number), s = I.createCanvas(ids.length * 3 * 366, 640), q = s.getContext('2d'), c = I.createCanvas(W, H), g = c.getContext('2d'); ids.forEach((i, j) => [.05, .5, .95].forEach((u, l) => { const [x, y] = p.shots[i]; m.draw(g, Math.floor((x + (y - x) * u) * F.FPS)); q.drawImage(c, (j * 3 + l) * 366, 0, 360, 640); })); fs.writeFileSync(path.join(D, 'look.png'), s.toBuffer('image/png')); console.log(path.join(D, 'look.png')); }
-(async () => { if (step === 'piece') return piece(rest[0], +rest[1], +rest[2]); if (step === 'all' || step === 'script' || step === 'voice') script(); if (step === 'all' || step === 'voice') voice(); if (step === 'sheet') sheet(); if (step === 'look') look(); if (step === 'all' || step === 'film') await film(); })();
+(async () => { if (step === 'piece') return piece(rest[0], +rest[1], +rest[2]); if (step === 'all' || step === 'script' || step === 'voice') script(); if (step === 'all' || step === 'voice') voice(); if (step === 'sheet') sheet(); if (step === 'look') look(); if (step === 'all' || step === 'film') await film(); if (step === 'all' || step === 'app') require('./upload.js')(name, story, plan(), D); })();

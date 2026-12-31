@@ -1,15 +1,16 @@
-import { TOPICS, REGIONS, videoPrompt } from './lib/prompt.js?v=3';
+import { TOPICS, REGIONS, videoPrompt } from './lib/prompt.js?v=4';
 import { liquidMenu } from './lib/menu.js?v=1';
 import { lavaLamp } from './lib/lava.js?v=1';
-import { toast } from './lib/toast.js?v=1';
-import './lib/squircle.js?v=1';
+import { toast } from './lib/toast.js?v=2';
+import { saved } from './lib/videos.js?v=1';
+import './lib/squircle.js?v=2';
 import './lib/pour.js?v=1';
 import { tapHaptic, slideHaptic } from './lib/haptics.js?v=1';
 
 // The Claude chat that makes the videos: always the same one.
 const VIDEO_CHAT = 'https://claude.ai/code/session_01TmkYFkze6BWorvoroRnAed';
-// The best times to reach people in the USA, in German time: morning, afternoon and evening in New York (8:30, 15:30, 21:30).
-const POST_TIMES = ['14:30', '21:30', '03:30'];
+// The best times to reach people in the USA, in German time: evening, morning and afternoon in New York (21:30, 8:30, 15:30).
+const POST_TIMES = ['03:30', '14:30', '21:30'];
 
 const $ = (id) => document.getElementById(id);
 $('times').innerHTML = POST_TIMES.map((t, i) => `<span style="--i:${i}">${t}</span>`).join('');
@@ -84,6 +85,7 @@ $('copy').onclick = async () => {
 };
 $('copy').addEventListener('contextmenu', (e) => e.preventDefault());
 $('chat').onclick = () => openLink(VIDEO_CHAT);
+saved({ page: $('savedPage'), bar: $('tabs'), copy: copySync, leave: closeAll });
 
 // Copies right away with a hidden text box (works on iOS while the tap is still active).
 function copySync(text) {
@@ -113,6 +115,6 @@ function openLink(url) {
 }
 
 // a small tap for every button
-for (const el of document.querySelectorAll('button.btn, .opt button')) tapHaptic(el);
+for (const el of document.querySelectorAll('button.btn:not(.pill), .opt button, #chat')) tapHaptic(el);
 window.appReady = true;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
