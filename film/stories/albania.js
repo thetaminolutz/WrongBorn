@@ -19,6 +19,7 @@ const end = (s) => { s.plain('#1a2114'); pic(s, 300, 420, .82, -.05); s.photo(79
 module.exports = {
   at: [42.4, 19.78], country: 'Albania', place: 'Accursed Mountains', say: {}, names: ['Accursed'], voice: 'Thaddeus', rate: 15.4,
   caption: 'What if you were born in the Accursed Mountains, Albania? #geography #horror #storytime #albania #creepy', search: 'Albania sworn virgins',
+  cover: 1,
   sources: ['https://en.wikipedia.org/wiki/Balkan_sworn_virgins', 'https://www.thestar.com.my/news/world/2023/06/08/the-loneliness-of-one-of-albania039s-last-sworn-virgins'],
   shots: [
     ["You're seven,", (s) => { home(s, { window: { x: 760, y: 200, w: 240, h: 330, time: 'day' } }); s.bust(you, { y: 700, eyes: s.blink('wide'), look: s.key([[0, [0, 0]], [.45, [-.6, .3]]]) }); }],

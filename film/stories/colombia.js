@@ -15,6 +15,7 @@ const end = (s) => { s.plain('#1a2114'); s.photo(300, 420, .82, { r: -.05, bg: '
 module.exports = {
   at: [4.38, -74.67], country: 'Colombia', place: 'Agua de Dios', say: {}, names: ['Agua', 'Dios', 'Mama'], voice: 'Thaddeus', rate: 15.4,
   caption: 'What if you were born in Agua de Dios, Colombia? #geography #horror #storytime #colombia #history', search: 'Agua de Dios leprosy',
+  cover: 12,
   sources: ['https://pmc.ncbi.nlm.nih.gov/articles/PMC10977943', 'https://www.bienestarcolsanitas.com/articulo/lepra-agua-de-dios'],
   shots: [
     ["You're seven,", (s) => { hall(s, { window: { x: 740, y: 190, w: 260, h: 340, time: 'day' } }); s.bust(you, { y: 700, eyes: s.blink('wide'), look: s.key([[0, [0, 0]], [.45, [.6, -.2]]]) }); }],
