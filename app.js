@@ -2,15 +2,15 @@ import { TOPICS, REGIONS, videoPrompt } from './lib/prompt.js?v=4';
 import { liquidMenu } from './lib/menu.js?v=1';
 import { lavaLamp } from './lib/lava.js?v=1';
 import { toast } from './lib/toast.js?v=2';
-import { saved } from './lib/videos.js?v=1';
+import { saved } from './lib/videos.js?v=2';
 import './lib/squircle.js?v=2';
 import './lib/pour.js?v=1';
 import { tapHaptic, slideHaptic } from './lib/haptics.js?v=1';
 
 // The Claude chat that makes the videos: always the same one.
 const VIDEO_CHAT = 'https://claude.ai/code/session_01TmkYFkze6BWorvoroRnAed';
-// The best times to reach people in the USA, in German time: evening, morning and afternoon in New York (21:30, 8:30, 15:30).
-const POST_TIMES = ['03:30', '14:30', '21:30'];
+// The best times to reach people in the USA, in German time. In New York: early evening, evening, morning, lunchtime and afternoon (18:30, 21:30, 8:30, 12:00, 15:30).
+const POST_TIMES = ['00:30', '03:30', '14:30', '18:00', '21:30'];
 
 const $ = (id) => document.getElementById(id);
 $('times').innerHTML = POST_TIMES.map((t, i) => `<span style="--i:${i}">${t}</span>`).join('');

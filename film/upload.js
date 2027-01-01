@@ -2,7 +2,8 @@
 // where the app finds them (lib/videos.js). That branch has only ever one commit with the newest KEEP videos, so it never grows and
 // nobody who clones the main branch has to load it.
 const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
-const KEEP = 12, BRANCH = 'videos';
+const KEEP = 35, // a week at five a day
+  BRANCH = 'videos';
 module.exports = function upload(name, story, plan, D) {
   const mp4 = path.join(D, name + '.mp4'); if (!fs.existsSync(mp4)) throw new Error(`There is no film yet: node film/make.js ${name} film`);
   const T = fs.mkdtempSync(path.join(os.tmpdir(), 'wrongborn-')), git = (args, more = {}) => execFileSync('git', args, { cwd: T, encoding: 'utf8', maxBuffer: 1e9, stdio: ['pipe', 'pipe', 'pipe'], ...more }).trim();
