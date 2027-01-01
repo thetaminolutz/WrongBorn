@@ -9,3 +9,4 @@
 - Taiwan, Tainan: ghost marriage, the red envelope on the street that finds a husband for a dead daughter (stories/taiwan.js)
 - Madagascar, Mananjary: the taboo on raising twins, the mother who buys everything twice (stories/madagascar.js)
 - Bolivia, Potosí: El Tío, the devil in the mines who gets cigarettes so that the miners come home (stories/bolivia.js)
+- Japan, Nagoro: the village where life-size dolls take the place of everybody who died or moved away (stories/nagoro.js)
