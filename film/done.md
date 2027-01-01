@@ -8,3 +8,4 @@
 - Colombia, Agua de Dios: the fenced leprosy town with its own money, children who may not touch their mother (stories/colombia.js)
 - Taiwan, Tainan: ghost marriage, the red envelope on the street that finds a husband for a dead daughter (stories/taiwan.js)
 - Madagascar, Mananjary: the taboo on raising twins, the mother who buys everything twice (stories/madagascar.js)
+- Bolivia, Potosí: El Tío, the devil in the mines who gets cigarettes so that the miners come home (stories/bolivia.js)
