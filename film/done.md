@@ -10,3 +10,4 @@
 - Madagascar, Mananjary: the taboo on raising twins, the mother who buys everything twice (stories/madagascar.js)
 - Bolivia, Potosí: El Tío, the devil in the mines who gets cigarettes so that the miners come home (stories/bolivia.js)
 - Japan, Nagoro: the village where life-size dolls take the place of everybody who died or moved away (stories/nagoro.js)
+- England, Shropshire: the sin-eater, a poor man who eats bread over the dead and takes their sins (stories/sineater.js)
